@@ -20,6 +20,7 @@ The project aims to:
 4. Implement stock-in and stock-out transactions to update medicine quantities and maintain an inventory transaction history.
 5. Generate inventory summaries showing available stocks, expired batches, near-expiry batches, and low-stock medicines.
 6. Apply input validation and exception handling to prevent duplicate records and invalid entries.
+7. Implement basic file handling to save and retrieve medicine, batch, and transaction records.
 
 ## Target Users
 
@@ -39,29 +40,29 @@ The project aims to:
 
 ## Main Features
 
-1. **Add Medicine** – Registers a medicine's basic information, such as medicine ID, name, category, and minimum stock level.
-2. **Update Medicine** – Allows users to modify existing medicine information.
-3. **Delete Medicine** – Allows users to remove a medicine record after confirmation.
-4. **View All Medicines** – Displays all registered medicines and their information.
-5. **Search Medicine** – Allows users to search for a medicine using its name or unique medicine ID.
-6. **Category Filter** – Allows users to filter medicine records by category.
-7. **Record Stock-In** – Records newly received medicine supplies by entering the batch ID, quantity, and expiration date.
-8. **Record Stock-Out** – Records medicines sold or removed and deducts the quantity from available stock.
-9. **Batch Tracking** – Allows the same medicine to have multiple batches with separate quantities and expiration dates.
-10. **Expiry Status Checker** – Checks expiration dates and classifies batches as Expired, Near Expiry, or Safe.
-11. **Low-Stock Warning** – Identifies medicines whose total available quantities have fallen below their minimum stock levels.
-12. **Restock Recommendation** – Calculates the additional quantity needed to reach the medicine's required stock level.
-13. **Duplicate Medicine Checker** – Prevents users from registering a medicine with an already existing medicine ID.
-14. **Transaction History** – Keeps records of stock-in and stock-out activities.
-15. **Inventory Summary** – Displays the total number of registered medicines, available units, expired batches, near-expiry batches, and low-stock medicines.
-16. **Input Validation** – Prevents invalid information, such as negative quantities, empty medicine names, and stock deductions exceeding available quantities.
+1. **Add Medicine** – Registers a medicine with an auto-generated ID (`M001`, `M002`, ...), capitalized name, category (`Tablet`, `Capsule`, `Syrup`, `Ointment`), and minimum stock level. Initial stock starts at `0` until a Stock-In transaction is recorded.
+2. **Update & Delete Medicine** – Modifies an existing medicine's name, category, or minimum stock level, or deletes a medicine along with all of its associated batches after user confirmation.
+3. **View, Search & Filter Medicines** – Displays all registered medicines in a formatted table (ID, Name, Category, MinStock, Usable Stock, and a `<-- LOW STOCK` flag), searches by exact ID or partial name, and filters by category.
+4. **Record Stock-In** – Records incoming stock for a registered medicine, automatically generates a new batch ID (`B001`, `B002`, ...), logs the supplier name and expiration date (`yyyy-MM-dd`), and increases batch stock.
+5. **Record Sales** – Displays active (non-empty) batches of a selected medicine, deducts sold units from the chosen batch, and blocks sales of expired batches or quantities exceeding available stock.
+6. **Record Disposal** – Displays active batches of a selected medicine, deducts damaged or expired units, and logs the disposal reason (`expired`, `damaged`, `other`).
+7. **Batch Tracking & Expiry Status** – Tracks multiple batches per medicine sorted alphabetically by medicine name and earliest expiration date first. Non-empty batches are classified relative to `LocalDate.now()` as:
+   - **Expired:** Expiration date is before today.
+   - **Near Expiry:** Expiration date is within the next 30 days.
+   - **Safe:** Expiration date is more than 30 days away.
+8. **Usable-Stock & Low-Stock Alerts** – Sums quantities across all non-expired batches per medicine (`getUsableStock()`), flags medicines whose usable stock falls below `minStockLevel`, and recommends restocking up to `minStockLevel * 2` (`getRequiredStockLevel()`).
+9. **Duplicate & Expiry Validation** – Prevents registering duplicate medicines with the same name and category, and blocks recording Stock-In for batches whose expiration date is already in the past.
+10. **Transaction History & Inventory Summary** – Logs every `STOCK-IN`, `SALE`, and `DISPOSAL` with an auto-generated transaction ID (`T1`, `T2`, ...) and generates an overall inventory summary (registered medicines, total batches, usable units, expired/near-expiry counts, low-stock count, and total transactions).
+11. **Input Validation** – Prevents invalid entries such as negative quantities, empty medicine names, invalid date formats, and stock deductions exceeding available quantities.
+12. **File Saving and Loading** – Automatically loads and saves records using CSV-formatted text files (`Medicines.txt`, `Batches.txt`, and `Transactions.txt`).
 
 ## Technologies Used
 
-- **Java** – Main programming language used to develop the application.
-- **Java Console** – Used as the application's user interface.
-- **Arrays/ArrayLists** – Used to store and manage medicine records, batch information, and transaction history while the program is running.
-- **Exception Handling** – Uses try-catch statements to handle invalid inputs and unexpected errors.
+- **Java (JDK)** – Core programming language used to develop the application.
+- **Java Console (`Scanner`)** – Command-line interface for user menus, prompts, and formatted table outputs.
+- **Java Collections (`ArrayList`) & `java.time.LocalDate`** – Used to store and manage medicines, batches, and transactions in memory and compute expiration timelines.
+- **File I/O (`java.io`)** – Persists records locally in CSV-formatted `.txt` files (`Medicines.txt`, `Batches.txt`, `Transactions.txt`).
+- **Exception Handling** – Uses custom checked exceptions (`InventoryException`) alongside `try-catch` blocks for input parsing and file I/O errors.
 
 ## Team Members and Roles
 
@@ -75,25 +76,28 @@ The project aims to:
 ## OOP Concepts Demonstrated
 
 ### Classes and Objects
-Classes define the structure of system components, such as Medicine, MedicineBatch, and Transaction. Objects represent individual medicine records, batches, and transactions.
+System entities are modeled as dedicated classes (Medicine, MedicineBatch, Transaction, StockInTransaction, SalesTransaction, DisposalTransaction, InventoryManager, InventoryException, and main). 
 
 ### Methods
-Methods handle system operations such as adding or updating medicines, recording stock-in and stock-out transactions, checking expiration dates, and generating inventory summaries.
+Modular methods handle specific responsibilities across classes—such as business logic in InventoryManager (addMedicine(), recordStockIn(), recordSale(), recordDisposal(), getUsableStock(), generateSummary()), batch stock and expiration checks in MedicineBatch (addStock(), deductStock(), isExpired(), checkExpirationStatus()), and input sanitization/UI formatting in main (readInt(), readDate(), printMedicines(), printBatches()).
 
 ### Encapsulation
-Class attributes are declared private to protect important data. Getter and setter methods provide controlled access to these attributes.
+System entities are modeled as dedicated classes (Medicine, MedicineBatch, Transaction, StockInTransaction, SalesTransaction, DisposalTransaction, InventoryManager, InventoryException, and main). 
 
 ### Inheritance
-A general Transaction class serves as a parent class, while StockInTransaction and StockOutTransaction inherit its common attributes and methods.
+Transaction is declared abstract, defining shared attributes (transactionID, batchID, medicineID, quantity, date, type) and enforcing subclass contracts via abstract methods, processTransaction(MedicineBatch) and getNote(). 
 
 ### Polymorphism
-StockInTransaction and StockOutTransaction can provide their own implementations of a shared method, such as `processTransaction()`.
+StockInTransaction, SalesTransaction, and DisposalTransaction extend Transaction, inheriting common fields, getters, and file serialization (toFileString()).
 
 ### Abstraction
-An abstract Transaction class defines common transaction information and required methods while hiding specific processing details implemented by its subclasses.
+InventoryManager processes all transactions through the parent Transaction reference (t.processTransaction(batch)), dynamically executing subclass-specific behavior (adding stock, blocking expired sales, or deducting disposed units) and formatting subclass-specific notes (supplierName, empty note, or reason). 
 
 ### Exception Handling
-Try-catch statements handle invalid inputs and unexpected errors, such as entering letters instead of numbers, providing invalid quantities, or entering incorrect date formats.
+A custom checked exception (InventoryException) handles business-rule violations (missing records, duplicate medicines, expired batch sales, past stock-in dates, insufficient stock), while try-catch blocks handle invalid numeric/date parsing and file I/O errors. 
+
+### File Handling
+Basic file reading and writing will be implemented to save and retrieve medicine records, batch information, and transaction history.
 
 ## Instructions for Running the Program
 
