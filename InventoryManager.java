@@ -66,8 +66,7 @@ public class InventoryManager {
         return null;
     }
 
-    // Makes the next medicine ID: M001, M002, M003...
-    // Past transactions are checked too, so an ID of a deleted medicine is never reused.
+    // Makes the next medicine ID
     public String generateMedicineID() {
         int highest = 0;
         for (Medicine m : medicineList) {
@@ -79,7 +78,7 @@ public class InventoryManager {
         return String.format("M%03d", highest + 1);
     }
 
-    // Makes the next batch ID: B001, B002, B003...
+    // Makes the next batch ID
     public String generateBatchID() {
         int highest = 0;
         for (MedicineBatch b : batchList) {
@@ -91,7 +90,6 @@ public class InventoryManager {
         return String.format("B%03d", highest + 1);
     }
 
-    // "M007" -> 7 (returns 0 for custom IDs that don't follow the pattern)
     private int getNumberPart(String id, char prefix) {
         try {
             if (id.length() > 1 && Character.toUpperCase(id.charAt(0)) == prefix) {
@@ -105,6 +103,13 @@ public class InventoryManager {
     public Medicine addMedicine(String name, String category, int minStock) throws InventoryException {
         if (name.isBlank() || category.isBlank()) {
             throw new InventoryException("Name and category cannot be empty.");
+        }
+        // FIX 2: Prevent duplicate medicine names in the same category
+        for (Medicine existing : medicineList) {
+            if (existing.getName().equalsIgnoreCase(name.trim())
+                    && existing.getCategory().equalsIgnoreCase(category)) {
+                throw new InventoryException("Medicine already exists with ID " + existing.getMedicineID() + ".");
+            }
         }
         Medicine m = new Medicine(generateMedicineID(), capitalize(name), category, minStock);
         medicineList.add(m);
@@ -164,7 +169,6 @@ public class InventoryManager {
     }
 
     // Batches and Stock
-
     public MedicineBatch findBatch(String batchID) {
         for (MedicineBatch b : batchList) {
             if (b.getBatchID().equalsIgnoreCase(batchID)) {
@@ -233,7 +237,6 @@ public class InventoryManager {
     }
 
     // Transactions
-
     private String nextTransactionID() {
         int highest = 0;
         for (Transaction t : transactionHistory) {
@@ -249,7 +252,7 @@ public class InventoryManager {
         return "T" + (highest + 1);
     }
 
-    // Records new stock. Leave batchID empty to get a new automatic batch ID.
+    // Records new stock. 
     public String recordStockIn(String medicineID, String batchID, int qty, LocalDate expiry, String supplier) throws InventoryException {
         Medicine medicine = findMedicine(medicineID);
         if (medicine == null) {
@@ -257,6 +260,10 @@ public class InventoryManager {
         }
         if (qty <= 0) {
             throw new InventoryException("Quantity must be greater than 0.");
+        }
+        // FIX 1: Prevent stocking in already expired batches
+        if (expiry.isBefore(LocalDate.now())) {
+            throw new InventoryException("Cannot record stock-in for an already expired batch.");
         }
         if (batchID.isBlank()) {
             batchID = generateBatchID();
@@ -315,8 +322,6 @@ public class InventoryManager {
     public ArrayList<Transaction> getTransactionHistory() {
         return transactionHistory;
     }
-
-    // ==================== SUMMARY ====================
 
     public void generateSummary() {
         int usableUnits = 0;
