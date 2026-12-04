@@ -356,7 +356,7 @@ public class main {
         System.out.println("Minimum stock     : " + m.getMinStockLevel());
         System.out.println("Recommended stock : " + m.getRequiredStockLevel());
     }
-C1
+
     // Shows the category list and makes the user pick a number
     public static String readCategory() {
         System.out.println("Category:");
