@@ -2,9 +2,9 @@ public class Medicine {
     private String medicineID;
     private String name;
     private String category;
-    private String minStockLevel;
+    private int minStockLevel;
 
-    public Medicine (String medicineID, String name, String category, String minStockLevel) {
+    public Medicine(String medicineID, String name, String category, int minStockLevel) {
         this.medicineID = medicineID;
         this.name = name;
         this.category = category;
@@ -15,18 +15,18 @@ public class Medicine {
     public String getMedicineID() {return medicineID;}
     public String getName() {return name;}
     public String getCategory() {return category;}
-    public String getMinStockLevel() {return minStockLevel;}
+    public int getMinStockLevel() {return minStockLevel;}
 
-    // Reccomendation for required stock medicine level, double the minimum //
-    public int getRequiredStockLevel() { return Integer.parseInt(minStockLevel) * 2; }
+    // Recommendation for required stock medicine level, double the minimum //
+    public int getRequiredStockLevel() { return minStockLevel * 2; }
 
-    // Setters for updating medicine detai  ls //
+    // Setters for updating medicine details //
     public void setMedicineID(String medicineID) {this.medicineID = medicineID;}
     public void setName(String name) {this.name = name;}
     public void setCategory(String category) {this.category = category;}
-    public void setMinStockLevel(String minStockLevel) {this.minStockLevel = minStockLevel;}
+    public void setMinStockLevel(int minStockLevel) {this.minStockLevel = minStockLevel;}
 
-    public void updateDetails(String name, String category, String minStockLevel) {
+    public void updateDetails(String name, String category, int minStockLevel) {
         this.name = name;
         this.category = category;
         this.minStockLevel = minStockLevel;
@@ -39,5 +39,10 @@ public class Medicine {
     // To save file //
     public String toFileString() {
         return medicineID + "," + name + "," + category + "," + minStockLevel;
+    }
+
+    public static Medicine fromFileString(String line) {
+        String[] p = line.split(",");
+        return new Medicine(p[0], p[1], p[2], Integer.parseInt(p[3]));
     }
 }
