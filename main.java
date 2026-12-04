@@ -85,7 +85,7 @@ public class main {
                     generateInventory();
                     break;
                 case 0:
-                    break;   
+                    break;   // the loop in main() will stop
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
@@ -226,6 +226,7 @@ public class main {
         System.out.println("Disposal recorded!");
     }
 
+    // Shows the inventory, asks for a medicine ID, then shows that medicine's batches.
     // Returns the medicine ID the user chose.
     private static String pickMedicineWithBatches(String action) throws InventoryException {
         if (manager.getMedicineList().isEmpty()) {
@@ -237,13 +238,7 @@ public class main {
         if (m == null) {
             throw new InventoryException("Medicine not found.");
         }
-        // FIX 3: Only show batches that still have stock (> 0)
-        ArrayList<MedicineBatch> batches = new ArrayList<>();
-        for (MedicineBatch b : manager.getBatchesOf(m.getMedicineID())) {
-            if (b.getQuantity() > 0) {
-                batches.add(b);
-            }
-        }
+        ArrayList<MedicineBatch> batches = manager.getBatchesOf(m.getMedicineID());
         if (batches.isEmpty()) {
             throw new InventoryException(m.getName() + " has no batches to " + action + " from.");
         }
@@ -342,6 +337,7 @@ public class main {
         }
     }
 
+    // Same table style for batch record, expiration record, sales and disposal
     public static void printBatches(ArrayList<MedicineBatch> list) {
         System.out.println("Batch ID  MedID     Name                     Qty     Expires      Status");
         System.out.println("---------------------------------------------------------------------------");
@@ -385,6 +381,7 @@ public class main {
         return scanner.nextLine().replace(",", " ").trim().replaceAll("\\s+", " ");
     }
 
+    // Keeps asking until the user types something
     public static String readRequiredText(String prompt) {
         while (true) {
             String text = readText(prompt);
@@ -395,6 +392,7 @@ public class main {
         }
     }
 
+    // Whole number that is at least 1
     public static int readPositiveInt(String prompt) {
         while (true) {
             int n = readInt(prompt);
