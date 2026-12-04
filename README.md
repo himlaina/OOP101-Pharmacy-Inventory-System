@@ -117,19 +117,20 @@ Basic file reading and writing will be implemented to save and retrieve medicine
 The following screenshots will be added once the application is completed and tested.
 
 ### Main Menu
-[Insert actual screenshot of the PharmAssist main menu here.]
+<img width="1732" height="452" alt="Screenshot (342)" src="https://github.com/user-attachments/assets/cca44bfb-53e2-4f3d-a620-03a2ed9b0c90" />
 
 ### Medicine Management
-[Insert actual screenshot of the medicine management feature here.]
+<img width="1920" height="671" alt="Screenshot (354)" src="https://github.com/user-attachments/assets/86413d8c-c1b0-4b34-997d-87b365b47c24" />
 
 ### Stock-In and Stock-Out
-[Insert actual screenshot of the stock-in and stock-out transactions here.]
+<img width="1920" height="555" alt="Screenshot (355)" src="https://github.com/user-attachments/assets/3ff6aaa7-67ef-4191-ab58-69b287316ddb" />
+<img width="1920" height="524" alt="Screenshot (356)" src="https://github.com/user-attachments/assets/b103d354-c08c-4509-b1b8-421d548aca55" />
 
 ### Expiration Monitoring
-[Insert actual screenshot showing Expired, Near Expiry, and Safe statuses here.]
+<img width="1920" height="492" alt="Screenshot (357)" src="https://github.com/user-attachments/assets/d44de0e0-7e30-4828-95d4-f36b365e91ca" />
 
 ### Inventory Summary
-[Insert actual screenshot of the inventory summary and low-stock warnings here.]
+<img width="1920" height="654" alt="Screenshot (358)" src="https://github.com/user-attachments/assets/e897b5a0-41c9-4e53-a5ae-d79f7996721e" />
 
 ## Known Limitations
 
@@ -164,4 +165,4 @@ The project was developed by Team T.E.A.M, Team 10, IT-2113, for OOP101 – Obje
 
 **Repository Name:** OOP101-Pharmacy-Inventory-System
 
-**GitHub Repository Link:** [Insert the actual repository link here.]
+**GitHub Repository Link:** https://github.com/himlaina/OOP101-Pharmacy-Inventory-System
